@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Swapped out Inter for a sleek, modern geometric font: Outfit -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060d1a;
+      --bg2: #0b1528;
+      --card: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f0f5ff;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.2), transparent 35%),
+        radial-gradient(circle at right, rgba(139, 92, 246, 0.18), transparent 30%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      min-height: 100vh;
+      overflow-x: hidden;
+      letter-spacing: -0.01em;
+    }
+
+    a { text-decoration: none; color: inherit; transition: all 0.2s ease; }
+    input, select, textarea, button { font: inherit; }
+    input::placeholder, textarea::placeholder { color: #64748b; }
+    textarea { resize: vertical; }
+
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .bg { position: fixed; inset: 0; z-index: -3; }
+
+    .blob {
+      position: fixed;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      z-index: -2;
+      animation: float 12s ease-in-out infinite;
+    }
+    .blob1 { background: var(--blue); top: -80px; left: -80px; }
+    .blob2 { background: var(--purple); right: -100px; bottom: 60px; animation-delay: -4s; }
+
+    @keyframes float {
+      50% { transform: translateY(30px) translateX(15px) scale(1.05); }
+    }
+
+    .navbar {
+      width: min(1180px, 92%);
+      margin: 24px auto 0;
+      padding: 14px 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff, var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .navbar nav { display: flex; gap: 24px; align-items: center; }
+    .navbar nav a { color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+    .navbar nav a:hover { color: #fff; transform: translateY(-1px); }
+
+    .hero, .section { width: min(1180px, 92%); margin: 0 auto; }
+
+    .hero {
+      min-height: calc(100vh - 110px);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+      padding: 64px 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.8rem, 5.5vw, 5rem);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+    }
+
+    .hero p { color: var(--muted); max-width: 520px; font-size: 1.1rem; line-height: 1.6; font-weight: 400; }
+
+    .hero-actions { display: flex; gap: 16px; margin: 32px 0; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 26px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(0,0,0,0.2); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 15px 30px rgba(59, 130, 246, 0.45); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.3); }
+
+    .full { width: 100%; }
+
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 32px; }
+    .stat { padding: 18px 24px; border-radius: 20px; min-width: 130px; }
+    .stat strong { display: block; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+    .stat span { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+
+    .hero-card {
+      min-height: 500px;
+      border-radius: 32px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .orbital { position: relative; min-height: 360px; display: grid; place-items: center; }
+    .ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); animation: spin 20s linear infinite; }
+    .ring1 { width: 220px; height: 220px; }
+    .ring2 { width: 310px; height: 310px; animation-direction: reverse; }
+    .center-dot {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a8caff, var(--purple));
+      box-shadow: 0 0 45px rgba(139, 92, 246, 0.4);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .mini-panel { padding: 18px 22px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .mini-panel p { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+    .mini-panel h3 { margin: 4px 0 0; font-weight: 700; font-size: 1.15rem; }
+
+    .section { padding: 80px 0; }
+    .section h2 { margin: 0 0 32px; font-size: 2.2rem; font-weight: 700; letter-spacing: -0.5px; }
+
+    .grid-4, .grid-3 { display: grid; gap: 20px; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .info-card, .job-card, .faq details, .form-wrap { border-radius: var(--radius); }
+
+    .info-card, .job-card, .faq details {
+      padding: 26px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .info-card h3 { font-size: 1.25rem; font-weight: 600; margin: 0 0 10px; }
+    .info-card p, .job-card p, .faq p, .mini-panel p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+
+    .info-card:hover, .job-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+      transform: translateY(-2px);
+    }
+
+    .section-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
+
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; }
+    .filters input, .filters select, .form-grid input, .form-section textarea, .form-section input, .upload-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 18px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .filters input:focus, .filters select:focus, .form-grid input:focus, .form-section textarea:focus, .form-section input:focus {
+      border-color: var(--blue);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .filters input { min-width: 240px; }
+    .filters select { min-width: 160px; cursor: pointer; }
+
+    .job-top { display: flex; gap: 16px; align-items: center; }
+    .job-top h3 { font-size: 1.2rem; font-weight: 600; margin: 0; }
+    .job-top p { margin: 2px 0 0; font-size: 0.9rem; }
+    .logo-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+    .job-card ul { list-style: none; padding: 0; margin: 22px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+    .job-card li { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); font-size: 0.85rem; font-weight: 500; color: #cbd5e1; }
+
+    .form-wrap { padding: 36px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .progress-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; margin-bottom: 24px; }
+    .progress-bar span { display: block; width: 50%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--purple)); }
+
+    .step-labels { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .step { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+    .step.active { color: #fff; background: linear-gradient(135deg, var(--blue), var(--purple)); box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3); }
+
+    .form-section { margin-bottom: 32px; }
+    .form-section h3 { margin: 0 0 20px; font-weight: 600; font-size: 1.3rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .form-section textarea { min-height: 130px; margin-bottom: 16px; line-height: 1.5; }
+
+    .upload-box { min-height: 160px; display: grid; place-items: center; text-align: center; border: 2px dashed rgba(255, 255, 255, 0.18); cursor: pointer; }
+    .upload-box:hover { border-color: var(--blue); background: rgba(255, 255, 255, 0.06); }
+    .upload-box p { margin: 0 0 6px; font-weight: 500; }
+    .upload-box span { color: var(--muted); font-size: 0.85rem; }
+
+    .check { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); line-height: 1.5; margin-bottom: 16px; font-size: 0.95rem; cursor: pointer; }
+    .check input { margin-top: 4px; transform: scale(1.15); cursor: pointer; }
+
+    .form-actions { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+
+    .faq details { margin-bottom: 14px; background: rgba(255, 255, 255, 0.03); transition: all 0.3s ease; }
+    .faq summary { cursor: pointer; font-weight: 600; color: #fff; font-size: 1.1rem; padding: 4px 0; outline: none; }
+    .faq p { margin: 12px 0 0; line-height: 1.6; }
+
+    .footer { width: min(1180px, 92%); margin: 0 auto; padding: 40px 0 60px; text-align: center; color: var(--muted); font-size: 0.95rem; border-top: 1px solid rgba(255,255,255,0.05); }
+
+    @media (max-width: 1024px) {
+      .hero, .grid-4, .grid-3 { grid-template-columns: 1fr 1fr; }
+      .hero { min-height: auto; padding-top: 40px; gap: 48px; }
+    }
+
+    @media (max-width: 768px) {
+      .navbar { border-radius: 24px; flex-direction: column; gap: 16px; padding: 18px; }
+      .navbar nav { flex-wrap: wrap; justify-content: center; gap: 16px; }
+      .hero, .grid-4, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 3.2rem; }
+      .hero-card { min-height: 420px; }
+      .section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <header class="navbar glass">
+    <div class="logo">HireMe</div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#jobs">Jobs</a>
+      <a href="#apply">Apply</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#apply" class="btn btn-primary">Apply Now</a>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-text">
+        <span class="tag">Modern Job Application Platform</span>
+        <h1>Your Dream Job Starts Here.</h1>
+        <p>Apply for opportunities with one smart application. Fast, clean, and beautifully designed for modern hiring.</p>
+        <div class="hero-actions">
+          <a href="#apply" class="btn btn-primary">Apply Now</a>
+          <a href="#jobs" class="btn btn-secondary">Explore Jobs</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat glass">
+            <strong>12K+</strong>
+            <span>Candidates</span>
+          </div>
+          <div class="stat glass">
+            <strong>400+</strong>
+            <span>Companies</span>
+          </div>
+          <div class="stat glass">
+            <strong>89%</strong>
+            <span>Success Rate</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card glass">
+        <div class="orbital">
+          <div class="ring ring1"></div>
+          <div class="ring ring2"></div>
+          <div class="center-dot"></div>
+        </div>
+        <div class="mini-panel glass">
+          <p>Application Status</p>
+          <h3>In Review</h3>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Why Apply Through Us</h2>
+      <div class="grid-4">
+        <article class="info-card glass">
+          <h3>One Profile</h3>
+          <p>Apply to multiple jobs using a single polished profile.</p>
+        </article>
+        <article class="info-card glass">
+          <h3>Smart Matching</h3>
+          <p>Find roles that fit your skills, salary goals, and location.</p>
+        </article>
+        <article class="info-card glass">
+          <h3>Premium Companies</h3>
+          <p>Discover opportunities from trusted brands and growing startups.</p>
+        </article>
+        <article class="info-card glass">
+          <h3>Easy Tracking</h3>
+          <p>Track applications, interviews, and notifications in one place.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="jobs">
+      <div class="section-head">
+        <h2>Available Jobs</h2>
+        <div class="filters">
+          <input type="text" placeholder="Search jobs..." />
+          <select>
+            <option>Location</option>
+            <option>Pune</option>
+            <option>Bengaluru</option>
+            <option>Remote</option>
+          </select>
+          <select>
+            <option>Experience</option>
+            <option>0-2 Years</option>
+            <option>3-5 Years</option>
+            <option>5+ Years</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="job-card glass">
+          <div class="job-top">
+            <div class="logo-box">A</div>
+            <div>
+              <h3>Acme Labs</h3>
+              <p>Senior Frontend Developer</p>
+            </div>
+          </div>
+          <ul>
+            <li>Full Time</li>
+            <li>₹18 LPA</li>
+            <li>3+ Years</li>
+            <li>Pune, India</li>
+            <li>React, UI, TypeScript</li>
+          </ul>
+          <a href="#apply" class="btn btn-primary full">Apply</a>
+        </article>
+
+        <article class="job-card glass">
+          <div class="job-top">
+            <div class="logo-box">S</div>
+            <div>
+              <h3>StripeScale</h3>
+              <p>Product Designer</p>
+            </div>
+          </div>
+          <ul>
+            <li>Hybrid</li>
+            <li>₹22 LPA</li>
+            <li>4+ Years</li>
+            <li>Bengaluru, India</li>
+            <li>Figma, Motion, Systems</li>
+          </ul>
+          <a href="#apply" class="btn btn-primary full">Apply</a>
+        </article>
+
+        <article class="job-card glass">
+          <div class="job-top">
+            <div class="logo-box">L</div>
+            <div>
+              <h3>LinearWorks</h3>
+              <p>Full Stack Engineer</p>
+            </div>
+          </div>
+          <ul>
+            <li>Remote</li>
+            <li>₹24 LPA</li>
+            <li>5+ Years</li>
+            <li>Global</li>
+            <li>Next.js, Node, PostgreSQL</li>
+          </ul>
+          <a href="#apply" class="btn btn-primary full">Apply</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="apply">
+      <h2>Multi-Step Application</h2>
+
+      <div class="form-wrap glass">
+        <div class="progress-bar">
+          <span></span>
+        </div>
+
+        <div class="step-labels">
+          <div class="step active">1</div>
+          <div class="step">2</div>
+          <div class="step">3</div>
+          <div class="step">4</div>
+          <div class="step">5</div>
+          <div class="step">6</div>
+        </div>
+
+        <form class="application-form">
+          <div class="form-section">
+            <h3>Step 1 – Personal Information</h3>
+            <div class="form-grid">
+              <input type="text" placeholder="First Name" />
+              <input type="text" placeholder="Last Name" />
+              <input type="file" />
+              <input type="email" placeholder="Email" />
+              <input type="tel" placeholder="Phone Number" />
+              <input type="date" />
+              <select><option>Gender</option></select>
+              <input type="text" placeholder="Nationality" />
+              <input type="text" placeholder="Current Address" />
+              <input type="text" placeholder="City" />
+              <input type="text" placeholder="State" />
+              <input type="text" placeholder="Country" />
+              <input type="text" placeholder="Postal Code" />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Step 2 – Education Details</h3>
+            <textarea placeholder="Degree, Branch, College, Board, Passing Year, CGPA, Achievements"></textarea>
+            <button type="button" class="btn btn-secondary">Add Another Education</button>
+          </div>
+
+          <div class="form-section">
+            <h3>Step 3 – Skills & Experience</h3>
+            <textarea placeholder="Programming languages, frameworks, tools, soft skills, languages known"></textarea>
+            <textarea placeholder="Company, position, duration, responsibilities, projects worked on"></textarea>
+            <button type="button" class="btn btn-secondary">Add Experience</button>
+          </div>
+
+          <div class="form-section">
+            <h3>Step 4 – Portfolio Links</h3>
+            <div class="form-grid">
+              <input type="url" placeholder="GitHub" />
+              <input type="url" placeholder="LinkedIn" />
+              <input type="url" placeholder="Portfolio Website" />
+              <input type="url" placeholder="LeetCode" />
+              <input type="url" placeholder="HackerRank" />
+              <input type="url" placeholder="CodeChef" />
+              <input type="url" placeholder="Kaggle" />
+              <input type="url" placeholder="Behance" />
+              <input type="url" placeholder="Dribbble" />
+              <input type="url" placeholder="Other Links" />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Step 5 – Resume Upload</h3>
+            <div class="upload-box">
+              <p>Drag and drop resume here</p>
+              <span>PDF, DOC, DOCX up to 10 MB</span>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Step 6 – Declaration</h3>
+            <label class="check">
+              <input type="checkbox" />
+              I hereby declare that all the information provided above is true and correct to the best of my knowledge.
+            </label>
+            <input type="text" placeholder="Digital Signature" />
+            <input type="date" />
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary">Previous</button>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Candidate Dashboard</h2>
+      <div class="grid-4">
+        <article class="info-card glass"><h3>Application Status</h3><p>Under review</p></article>
+        <article class="info-card glass"><h3>Submitted Jobs</h3><p>6 applications</p></article>
+        <article class="info-card glass"><h3>Upcoming Interviews</h3><p>2 scheduled</p></article>
+        <article class="info-card glass"><h3>Profile Completion</h3><p>86%</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Admin Panel</h2>
+      <div class="grid-3">
+        <article class="info-card glass"><h3>Manage Jobs</h3><p>Add, edit, and delete openings.</p></article>
+        <article class="info-card glass"><h3>View Applicants</h3><p>Search, filter, approve, and reject.</p></article>
+        <article class="info-card glass"><h3>Analytics</h3><p>Track hiring metrics and performance.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <h2>FAQ</h2>
+      <div class="faq glass">
+        <details>
+          <summary>How do I apply?</summary>
+          <p>Choose a job, complete the form, and submit your application.</p>
+        </details>
+        <details>
+          <summary>Can I save progress?</summary>
+          <p>This version is front-end only. Draft saving needs JavaScript.</p>
+        </details>
+        <details>
+          <summary>Is it mobile responsive?</summary>
+          <p>Yes, the layout stacks cleanly on tablets and mobile screens.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 HireMe. Built for modern hiring.</p>
+  </footer>
+
+</body>
+</html>
